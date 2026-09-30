@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "features": [
+    "posterior",
+    "proximity",
+    "continuity",
+    "snapDistNorm",
+    "speedRatio",
+    "headingDeltaNorm"
+  ],
+  "formula": "sigmoid(bias + sum(weights[f] * f))",
+  "normalisation": {
+    "snapDistNorm": "min(snapDist_m / 100, 2)",
+    "headingDeltaNorm": "headingDelta_deg (0-90, either direction of the road) / 90",
+    "speedRatio": "route speed since previous fix / reported speed (or road-class speed), capped at 5"
+  },
+  "label": "correct = matched to the right road (the true segment, or an adjacent segment of the same named road)",
+  "weights": {
+    "bias": 6.464457215379863,
+    "posterior": 1.4132173963266772,
+    "proximity": -1.9989785280641048,
+    "continuity": -0.027750968930738872,
+    "snapDistNorm": -3.315079317415848,
+    "speedRatio": -0.3479192137746984,
+    "headingDeltaNorm": -8.660479302656853
+  },
+  "impute": {
+    "posterior": 0.7086776198260564,
+    "proximity": 0.8728593997727856,
+    "continuity": 0.89229515565772,
+    "snapDistNorm": 0.2812874188357844,
+    "speedRatio": 2.7824043435678236,
+    "headingDeltaNorm": 0.2565349454203033
+  },
+  "augmentation": {
+    "headingDropout": 0.3,
+    "headingNoiseDeg": 20
+  },
+  "trainedOn": 17452,
+  "heldOutSamples": 5350,
+  "totalSamples": 22802,
+  "trainingSeeds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "trainedAt": "2026-09-29T10:35:51.350Z",
+  "training": {
+    "epochs": 569,
+    "learningRate": 0.5,
+    "l2": 0.0001
+  },
+  "heldOut": {
+    "trained": {
+      "n": 5350,
+      "auc": 0.956,
+      "logLoss": 0.205,
+      "brier": 0.06,
+      "ece": 0.019,
+      "accuracy": 0.92,
+      "positiveRate": 0.757
+    },
+    "handTuned": {
+      "n": 5350,
+      "auc": 0.637,
+      "logLoss": 0.546,
+      "brier": 0.179,
+      "ece": 0.049,
+      "accuracy": 0.756,
+      "positiveRate": 0.757
+    },
+    "trainedNoHeading": {
+      "n": 5350,
+      "auc": 0.76,
+      "logLoss": 0.476,
+      "brier": 0.155,
+      "ece": 0.037,
+      "accuracy": 0.783,
+      "positiveRate": 0.757
+    }
+  }
+}

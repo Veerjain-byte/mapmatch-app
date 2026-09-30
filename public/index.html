@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#05070d" />
+<meta name="description" content="MapMatch: real-time GPS map matching, trajectory analytics and road-network intelligence." />
+<title>MapMatch · Geospatial intelligence</title>
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/css/base.css" />
+<link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="mode-landing">
+<div class="bg-atmos" aria-hidden="true"></div>
+
+<!-- Icon sprite: referenced with <use href="#i-name"> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M3 18.5 8.5 9l5 6.5L21 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="9" r="2.1" fill="currentColor"/><circle cx="21" cy="4.5" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.5 5h3v14h-3zm6 0h3v14h-3z" fill="currentColor"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5zM3.5 12.5 12 17l8.5-4.5M3.5 16.5 12 21l8.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10m-7 6h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-snap" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="8" r="2" fill="currentColor" opacity=".6"/><path d="M3 18h18M6 8v10m10-8v8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 2.5"/></symbol>
+    <symbol id="i-zone" viewBox="0 0 24 24"><path d="m5 7 7-3 7 4v8l-7 4-7-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="m12 16 4-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 12.5 8-8m-3 3 2.5 2.5m-5 0 2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V6a1 1 0 0 1 1-1h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5m0-8.2v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ============================== NAVBAR ============================== -->
+<header class="navbar" id="navbar">
+  <a class="logo" href="#/" aria-label="MapMatch home">
+    <span class="logo-mark"><svg class="ico"><use href="#i-logo"/></svg></span>
+    <span class="logo-word">MAPMATCH</span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="Main">
+    <a href="#/overview" data-nav="overview">Overview</a>
+    <a href="#/live" data-nav="live">Live Analytics</a>
+    <a href="#/simulator" data-nav="simulator">Simulator</a>
+    <a href="#/validation" data-nav="validation">Validation</a>
+    <a href="#/system" data-nav="system">System</a>
+    <a href="#/admin" data-nav="admin" class="admin-only" hidden>Admin</a>
+  </nav>
+  <div class="nav-right">
+    <button class="status-pill app-only" id="status" type="button" aria-live="polite" data-tip-pos="below-end" data-tip="Live stream status">
+      <i class="dot" aria-hidden="true"></i><span class="status-text">Connecting</span>
+    </button>
+    <a class="btn btn-sm btn-ghost app-only" id="btnSignIn" href="/login?next=/dashboard" hidden>
+      <svg class="ico"><use href="#i-lock"/></svg><span>Sign in</span>
+    </a>
+    <div class="account app-only" id="account" hidden>
+      <button class="account-btn" id="btnAccount" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="accountMenu">
+        <span class="avatar" id="acctAvatar" aria-hidden="true">?</span>
+        <span class="account-name" id="acctName">Account</span>
+      </button>
+      <div class="account-menu glass" id="accountMenu" role="menu" hidden>
+        <div class="account-who">
+          <b id="acctFull">Account</b>
+          <span class="faint" id="acctRole">—</span>
+        </div>
+        <button class="menu-item" type="button" role="menuitem" id="btnChangePw" hidden>Change password</button>
+        <a class="menu-item admin-only" role="menuitem" href="#/admin" hidden>Admin</a>
+        <a class="menu-item" role="menuitem" id="btnSignOut" href="/logout">Sign out</a>
+      </div>
+    </div>
+    <a class="btn btn-sm btn-primary landing-only" href="#/overview" data-launch>Launch Analytics</a>
+    <button class="btn btn-icon btn-ghost nav-toggle" id="btnMenu" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+      <svg class="ico"><use href="#i-menu"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<!-- ============================== LANDING ============================== -->
+<div class="landing" id="landing">
+  <canvas class="hero-bg" id="heroBg" aria-hidden="true"></canvas>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Geospatial intelligence platform</p>
+      <h1 class="hero-title">Understand Every Movement.</h1>
+      <p class="hero-sub">Map matching, GPS analytics and road-network intelligence, in real time.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="#/overview" data-launch>
+          Launch Analytics <svg class="ico"><use href="#i-arrow"/></svg>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#/system" data-launch>Explore System</a>
+      </div>
+      <dl class="hero-facts">
+        <div><dt>Model</dt><dd>Streaming HMM</dd></div>
+        <div><dt>Network</dt><dd id="heroNetwork">OpenStreetMap</dd></div>
+        <div><dt>Latency</dt><dd id="heroLatency">sub-millisecond</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero-visual" aria-label="Illustration: raw GPS points snapped onto road segments">
+      <canvas id="heroViz" aria-hidden="true"></canvas>
+      <div class="viz-tags" aria-hidden="true">
+        <span class="viz-tag t1">GPS fixes</span>
+        <span class="viz-tag t2">raw trajectory</span>
+        <span class="viz-tag t3">matched road</span>
+      </div>
+      <aside class="live-card glass" aria-live="polite" aria-label="Live matching on this server">
+        <div class="live-card-head"><i class="dot" id="heroDot"></i><span class="label" id="heroState">Live matching</span></div>
+        <dl>
+          <div><dt>Accuracy</dt><dd class="num" id="heroAcc">—</dd></div>
+          <div><dt>Confidence</dt><dd class="num" id="heroConf">—</dd></div>
+          <div><dt>Matched</dt><dd class="num" id="heroMatched">—</dd></div>
+        </dl>
+        <p class="live-card-foot faint" id="heroFoot">Connecting to this server…</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="capabilities" aria-label="Capabilities">
+    <article class="cap">
+      <svg class="ico"><use href="#i-snap"/></svg>
+      <h3>Map matching</h3>
+      <p>Every fix is snapped to the most likely road segment by a streaming hidden Markov model, and earlier fixes are revised as evidence arrives.</p>
+    </article>
+    <article class="cap">
+      <svg class="ico"><use href="#i-gauge"/></svg>
+      <h3>Calibrated confidence</h3>
+      <p>Each match carries a probability of being on the right road, so ambiguous positions are flagged instead of hidden.</p>
+    </article>
+    <article class="cap">
+      <svg class="ico"><use href="#i-zone"/></svg>
+      <h3>Geofence events</h3>
+      <p>Polygon and circle zones raise enter, exit and dwell events with hysteresis, streamed live and delivered to signed webhooks.</p>
+    </article>
+    <article class="cap">
+      <svg class="ico"><use href="#i-phone"/></svg>
+      <h3>Any device</h3>
+      <p>Phones, trackers and scripts post fixes over HTTPS with an API key. The browser tracker and Android SDK work offline-first.</p>
+    </article>
+  </section>
+
+  <footer class="landing-foot">
+    <span>MapMatch</span>
+    <span class="faint">Road data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></span>
+    <a href="/tracker">Phone tracker</a>
+  </footer>
+</div>
+
+<!-- ============================== APP ============================== -->
+<div class="app" id="app" hidden>
+
+  <!-- ---------- OVERVIEW ---------- -->
+  <section class="view" id="view-overview" data-view="overview" aria-labelledby="ovTitle" hidden>
+    <header class="page-head">
+      <div>
+        <h1 id="ovTitle">Map Matching Analytics</h1>
+        <p class="page-sub">Real-time positioning intelligence <span class="scope-tag" id="ovScope" hidden></span> <span class="faint" id="netSummary">· loading road network…</span></p>
+      </div>
+      <a class="btn" href="#/live">Open live map <svg class="ico"><use href="#i-arrow"/></svg></a>
+    </header>
+
+    <p class="notice" id="metricsHint" hidden></p>
+
+    <div class="kpi-grid" id="kpiGrid">
+      <article class="kpi glass" data-kpi="accuracy">
+        <span class="label">Match accuracy</span>
+        <div class="kpi-value"><span class="num v">—</span><span class="u">%</span></div>
+        <div class="kpi-foot"><span class="trend"></span><span class="faint" tabindex="0" data-tip="Share of fixes snapped to the exact road segment the simulator drove on (last 60 s). Needs ground truth, so real devices do not count.">vs ground truth</span></div>
+      </article>
+      <article class="kpi glass" data-kpi="matched">
+        <span class="label">Matched fixes</span>
+        <div class="kpi-value"><span class="num v">—</span></div>
+        <div class="kpi-foot"><span class="trend"></span><span class="faint">since start</span></div>
+      </article>
+      <article class="kpi glass" data-kpi="snap">
+        <span class="label">Avg snap error</span>
+        <div class="kpi-value"><span class="num v">—</span><span class="u">m</span></div>
+        <div class="kpi-foot"><span class="trend"></span><span class="faint">raw → matched</span></div>
+      </article>
+      <article class="kpi glass" data-kpi="confidence">
+        <span class="label">Confidence</span>
+        <div class="kpi-value"><span class="num v">—</span></div>
+        <div class="kpi-foot"><span class="trend"></span><span class="faint">mean, 60 s</span></div>
+      </article>
+      <article class="kpi glass" data-kpi="latency">
+        <span class="label">P95 latency</span>
+        <div class="kpi-value"><span class="num v">—</span><span class="u">ms</span></div>
+        <div class="kpi-foot"><span class="trend"></span><span class="faint">per fix</span></div>
+      </article>
+    </div>
+
+    <div class="grid grid-2-1">
+      <section class="card surface">
+        <header class="card-head">
+          <div><h2>Throughput</h2><p class="card-sub">Fixes matched per second</p></div>
+          <span class="card-value num" id="ovThroughput">—</span>
+        </header>
+        <div class="chart" id="chOvThroughput"></div>
+      </section>
+      <section class="card surface">
+        <header class="card-head">
+          <div><h2>Confidence distribution</h2><p class="card-sub">Last 60 s, 0 to 1</p></div>
+          <span class="card-value num" id="confWindow">—</span>
+        </header>
+        <div class="histogram" id="histConfidence"></div>
+        <div class="axis"><span>0.0</span><span>0.5</span><span>1.0</span></div>
+      </section>
+    </div>
+
+    <div class="grid grid-1-1">
+      <section class="card surface">
+        <header class="card-head">
+          <div><h2>Active vehicles</h2><p class="card-sub">Lowest confidence first</p></div>
+          <span class="card-value num" id="ovVehicleCount">0</span>
+        </header>
+        <ul class="vehicle-list" id="ovVehicles"><li class="empty">Waiting for the live stream…</li></ul>
+      </section>
+      <section class="card surface">
+        <header class="card-head">
+          <div><h2>Geofence events</h2><p class="card-sub">Enter, exit and dwell</p></div>
+          <span class="card-value num" id="geofenceCount">0 zones</span>
+        </header>
+        <ol class="event-list" id="ovEvents"><li class="empty">No events yet.</li></ol>
+      </section>
+    </div>
+  </section>
+
+  <!-- ---------- LIVE ANALYTICS ---------- -->
+  <section class="view view-live" id="view-live" data-view="live" aria-labelledby="liveTitle" hidden>
+    <header class="page-head compact">
+      <div>
+        <h1 id="liveTitle">Live Trajectory</h1>
+        <p class="page-sub">Raw GPS, matched road trajectory and road network, streamed live.</p>
+      </div>
+      <ul class="legend-inline" aria-label="Legend">
+        <li><i class="sw sw-raw"></i>Raw GPS</li>
+        <li><i class="sw sw-matched"></i>Matched</li>
+        <li><i class="sw sw-now"></i>Current position</li>
+        <li><i class="sw sw-road"></i>Road network</li>
+      </ul>
+    </header>
+
+    <div class="stage" id="stage">
+      <canvas id="map" tabindex="0" aria-label="Live map. Arrow keys pan, plus and minus zoom, 0 resets the view."></canvas>
+      <div class="map-state" id="mapState" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <p id="mapStateText">Loading the road network…</p>
+        <button class="btn btn-sm" type="button" id="mapStateRetry" hidden>Try again</button>
+      </div>
+      <div class="stale-banner" id="staleBanner" role="alert" hidden>Live connection lost. Showing the last data received; reconnecting…</div>
+
+      <div class="float-status glass" id="liveStatus" aria-hidden="true">
+        <i class="dot"></i><b>Connecting</b><span class="faint"></span>
+      </div>
+
+      <aside class="panel panel-left glass" id="panelLeft" aria-label="Vehicles, history and zones">
+        <button class="sheet-handle" id="sheetHandle" type="button" aria-label="Resize panel" aria-controls="panelLeft"><span></span></button>
+        <div class="panel-head">
+          <div class="tabs" role="tablist" aria-label="Streams view">
+            <button class="tab" role="tab" id="tabLive" aria-selected="true" aria-controls="liveView">Vehicles <span class="count num" id="deviceCount">0</span></button>
+            <button class="tab" role="tab" id="tabHistory" aria-selected="false" aria-controls="historyView">History</button>
+            <button class="tab" role="tab" id="tabZones" aria-selected="false" aria-controls="zonesView">Zones</button>
+            <button class="tab mobile-only" role="tab" id="tabModel" aria-selected="false" aria-controls="modelView">Details</button>
+          </div>
+          <button class="collapse" data-collapse="panelLeft" type="button" aria-label="Collapse vehicle panel" data-tip="Collapse">–</button>
+        </div>
+        <div class="panel-body" id="liveView" role="tabpanel" aria-labelledby="tabLive">
+          <div class="filter-row">
+            <label class="search"><svg class="ico"><use href="#i-filter"/></svg>
+              <input id="search" type="search" placeholder="Filter device or road" autocomplete="off" aria-label="Filter streams by device or road" /></label>
+            <select id="sortBy" aria-label="Sort streams">
+              <option value="id">ID</option>
+              <option value="conf">Confidence</option>
+              <option value="acc">Accuracy</option>
+              <option value="points">Volume</option>
+            </select>
+          </div>
+          <ul class="stream-list" id="streamList" tabindex="-1" aria-label="Live vehicles">
+            <li class="empty"><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span><span class="skeleton sk-row"></span></li>
+          </ul>
+        </div>
+        <div class="panel-body history" id="historyView" role="tabpanel" aria-labelledby="tabHistory" hidden>
+          <div class="history-head">
+            <span class="mono" id="historyDevice">No vehicle selected</span>
+            <span class="faint">last 10 trips</span>
+          </div>
+          <p class="hint" id="historyHint">Select a vehicle to see its stored trips.</p>
+          <ol class="trip-list" id="tripList"></ol>
+        </div>
+        <div class="panel-body zones" id="zonesView" role="tabpanel" aria-labelledby="tabZones" hidden>
+          <div class="zone-tools admin-only" hidden>
+            <button class="btn btn-sm" type="button" id="drawPolygon" data-tip="Click to add corners"><svg class="ico"><use href="#i-plus"/></svg>Polygon</button>
+            <button class="btn btn-sm" type="button" id="drawCircle" data-tip="Press at the centre and drag"><svg class="ico"><use href="#i-plus"/></svg>Circle</button>
+          </div>
+          <p class="hint" id="zonesHint">No zones yet.</p>
+          <ul class="zone-list" id="zoneList"></ul>
+        </div>
+      </aside>
+
+      <aside class="panel panel-right glass" id="panelRight" aria-label="Vehicle details">
+        <div class="panel-head">
+          <h2 class="panel-title">Inspector</h2>
+          <button class="collapse" data-collapse="panelRight" type="button" aria-label="Collapse details panel" data-tip="Collapse">–</button>
+        </div>
+        <div class="panel-body" id="modelView" role="tabpanel" aria-labelledby="tabModel">
+          <section class="inspector" id="inspector">
+            <div class="insp-head"><span class="label">Selected</span><span class="mono" id="inspectorId">none</span></div>
+            <p class="hint" id="inspectorHint">Select a vehicle on the map or in the list to inspect its matched trail, candidate roads and confidence breakdown.</p>
+            <div id="inspectorBody" hidden>
+              <div class="dial-row">
+                <svg class="dial" viewBox="0 0 96 96" aria-hidden="true">
+                  <circle cx="48" cy="48" r="40" class="dial-track"/>
+                  <circle cx="48" cy="48" r="40" class="dial-value" id="dialArc"/>
+                  <text x="48" y="47" class="dial-num" id="dialNum">—</text>
+                  <text x="48" y="62" class="dial-cap">confidence</text>
+                </svg>
+                <div class="components" id="components"></div>
+              </div>
+              <dl class="facts" id="facts"></dl>
+              <h3 class="sub-h">Candidate roads <span class="faint">posterior</span></h3>
+              <ul class="candidates" id="candidates"></ul>
+              <h3 class="sub-h">Recent fixes</h3>
+              <div class="table-wrap">
+                <table class="fixes"><thead><tr><th>seq</th><th>road</th><th>snap</th><th>conf</th><th>Δ</th></tr></thead>
+                <tbody id="fixRows"></tbody></table>
+              </div>
+            </div>
+          </section>
+          <section class="side-events">
+            <div class="insp-head"><span class="label">Geofence events</span></div>
+            <p class="hint" id="geofenceHint">No enter, exit or dwell events yet.</p>
+            <ol class="geo-events" id="geofenceEvents"></ol>
+          </section>
+        </div>
+      </aside>
+
+      <div class="replay-bar glass" id="replayBar" hidden>
+        <div class="replay-title">
+          <span class="mono" id="replayDevice"></span>
+          <span class="faint" id="replayMeta"></span>
+          <button class="btn btn-icon btn-sm btn-ghost replay-close" id="replayClose" aria-label="Close replay" data-tip="Close replay"><svg class="ico"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="replay-controls">
+          <button class="btn btn-icon btn-sm replay-play" id="replayPlay" aria-label="Pause">❚❚</button>
+          <time class="mono" id="replayClock">--:--:--</time>
+          <input type="range" id="replayScrub" min="0" max="1000" value="0" step="1" aria-label="Replay position" />
+          <span class="mono faint replay-elapsed" id="replayElapsed">0:00 / 0:00</span>
+          <select id="replaySpeed" aria-label="Replay speed">
+            <option value="1">1×</option>
+            <option value="10" selected>10×</option>
+            <option value="30">30×</option>
+            <option value="60">60×</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="draw-bar glass" id="drawBar" hidden role="toolbar" aria-label="Draw zone">
+        <span class="draw-help" id="drawHelp"></span>
+        <button class="btn btn-sm" type="button" id="drawUndo">Undo point</button>
+        <button class="btn btn-sm btn-primary" type="button" id="drawFinish">Finish</button>
+        <button class="btn btn-sm btn-ghost" type="button" id="drawCancel">Cancel</button>
+      </div>
+
+      <div class="legend glass" id="legend">
+        <span class="label">Layers</span>
+        <label><input type="checkbox" data-layer="matched" checked /> <i class="sw sw-matched"></i>Matched</label>
+        <label><input type="checkbox" data-layer="raw" checked /> <i class="sw sw-raw"></i>Raw GPS</label>
+        <label><input type="checkbox" data-layer="roads" checked /> <i class="sw sw-road"></i>Roads</label>
+        <label><input type="checkbox" data-layer="snapVectors" checked /> <i class="sw sw-vec"></i>Snap vectors</label>
+        <label><input type="checkbox" data-layer="zones" checked /> <i class="sw sw-zone"></i>Geofences</label>
+        <label><input type="checkbox" data-layer="confidence" /> <i class="sw sw-grad"></i>Colour by confidence</label>
+        <label><input type="checkbox" data-layer="labels" checked /> <i class="sw sw-city"></i>Labels</label>
+        <label><input type="checkbox" data-layer="basemap" checked /> <i class="sw sw-base"></i>Basemap</label>
+      </div>
+
+      <div class="map-controls glass">
+        <button id="zoomIn" type="button" aria-label="Zoom in" data-tip="Zoom in" data-tip-pos="left"><svg class="ico"><use href="#i-plus"/></svg></button>
+        <button id="zoomOut" type="button" aria-label="Zoom out" data-tip="Zoom out" data-tip-pos="left"><svg class="ico"><use href="#i-minus"/></svg></button>
+        <button id="zoomReset" type="button" aria-label="Show the whole network" data-tip="Whole network" data-tip-pos="left"><svg class="ico"><use href="#i-target"/></svg></button>
+        <button id="btnLayers" class="mobile-only" type="button" aria-label="Map layers" aria-expanded="false" aria-controls="legend" data-tip="Layers" data-tip-pos="left"><svg class="ico"><use href="#i-layers"/></svg></button>
+      </div>
+
+      <div class="readout mono" id="readout">— , —</div>
+      <div class="tooltip mono" id="tooltip" hidden></div>
+    </div>
+  </section>
+
+  <!-- ---------- SIMULATOR ---------- -->
+  <section class="view" id="view-simulator" data-view="simulator" aria-labelledby="simTitle" hidden>
+    <header class="page-head">
+      <div>
+        <h1 id="simTitle">Trajectory Simulator</h1>
+        <p class="page-sub">Generate realistic GPS movement for map-matching evaluation.</p>
+      </div>
+      <span class="pill" id="simState"><i class="dot"></i><span>Unknown</span></span>
+    </header>
+
+    <p class="notice" id="simAdminNote" hidden>
+      Viewing only. <a href="/login?next=/dashboard%23/simulator">Sign in as admin</a> to start, pause or reconfigure the simulator.
+    </p>
+
+    <div class="grid grid-sim">
+      <section class="card glass control-panel" aria-labelledby="simCtlTitle">
+        <header class="card-head">
+          <div><h2 id="simCtlTitle">Controls</h2><p class="card-sub">Changes apply live to the running fleet</p></div>
+        </header>
+        <div class="sim-actions">
+          <button class="btn btn-primary" type="button" id="simStart"><svg class="ico"><use href="#i-play"/></svg>Start simulation</button>
+          <button class="btn" type="button" id="simPause"><svg class="ico"><use href="#i-pause"/></svg>Pause</button>
+          <button class="btn btn-ghost btn-danger" type="button" id="simReset" data-tip="Clears every track and the matcher state"><svg class="ico"><use href="#i-reset"/></svg>Reset</button>
+        </div>
+        <div class="sliders" id="simSliders"></div>
+        <div class="toggle-row">
+          <label class="switch">
+            <input type="checkbox" id="simUrban" role="switch" />
+            <span class="switch-track" aria-hidden="true"></span>
+            <span><b>Urban canyon</b><span class="faint"> · street fixes get 1.9× noise, as between tall buildings</span></span>
+          </label>
+        </div>
+      </section>
+
+      <div class="sim-side">
+        <div class="stat-grid">
+          <div class="stat surface"><span class="label">Vehicles</span><span class="num stat-v" id="simVehicles">—</span></div>
+          <div class="stat surface"><span class="label">Fixes sent</span><span class="num stat-v" id="simSent">—</span></div>
+          <div class="stat surface"><span class="label">Failures</span><span class="num stat-v" id="simFailures">—</span></div>
+          <div class="stat surface"><span class="label">Ingest rate</span><span class="num stat-v" id="simRate">—</span></div>
+        </div>
+        <section class="card surface">
+          <header class="card-head">
+            <div><h2>Generated throughput</h2><p class="card-sub">Fixes per second reaching the matcher</p></div>
+          </header>
+          <div class="chart" id="chSimThroughput"></div>
+        </section>
+        <section class="card surface">
+          <header class="card-head"><div><h2>Fleets</h2><p class="card-sub">Vehicle profiles the simulator drives</p></div></header>
+          <ul class="fleet-list" id="simFleets"><li class="faint">—</li></ul>
+          <a class="btn btn-sm" href="#/live">Watch on the live map <svg class="ico"><use href="#i-arrow"/></svg></a>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- VALIDATION ---------- -->
+  <section class="view" id="view-validation" data-view="validation" aria-labelledby="valTitle" hidden>
+    <header class="page-head">
+      <div>
+        <h1 id="valTitle">Validation</h1>
+        <p class="page-sub">Measure map-matching performance against reference trajectories.</p>
+      </div>
+      <span class="pill" tabindex="0" data-tip-pos="below-end" data-tip="Each point is the server's rolling 60 s window, sampled every 2 s while this page is open"><i class="dot" id="valDot"></i><span id="valWindow">Collecting</span></span>
+    </header>
+
+    <p class="notice" id="valNote" hidden></p>
+
+    <div class="grid grid-3">
+      <section class="card surface chart-card" data-series="accuracy">
+        <header class="card-head"><div><h2>Segment accuracy</h2><p class="card-sub">Exact segment vs ground truth</p></div><span class="card-value num">—</span></header>
+        <div class="chart"></div>
+      </section>
+      <section class="card surface chart-card" data-series="snap">
+        <header class="card-head"><div><h2>Snap error</h2><p class="card-sub">Mean and RMSE, metres</p></div><span class="card-value num">—</span></header>
+        <div class="chart"></div>
+      </section>
+      <section class="card surface chart-card" data-series="confidence">
+        <header class="card-head"><div><h2>Confidence</h2><p class="card-sub">Mean score, low-confidence rate</p></div><span class="card-value num">—</span></header>
+        <div class="chart"></div>
+      </section>
+      <section class="card surface chart-card" data-series="latency">
+        <header class="card-head"><div><h2>Latency</h2><p class="card-sub">Match time per fix, p50 and p95 (ms)</p></div><span class="card-value num">—</span></header>
+        <div class="chart"></div>
+      </section>
+      <section class="card surface chart-card" data-series="throughput">
+        <header class="card-head"><div><h2>Throughput</h2><p class="card-sub">Fixes per second</p></div><span class="card-value num">—</span></header>
+        <div class="chart"></div>
+      </section>
+      <section class="card surface chart-card" data-series="unmatched">
+        <header class="card-head"><div><h2>Unmatched fixes</h2><p class="card-sub">No road within the search radius</p></div><span class="card-value num">—</span></header>
+        <div class="chart"></div>
+      </section>
+    </div>
+
+    <div class="grid grid-1-1">
+      <section class="card surface">
+        <header class="card-head">
+          <div><h2>Snap distance distribution</h2><p class="card-sub">Raw fix to matched position, last 60 s</p></div>
+          <span class="card-value num" id="snapMean">—</span>
+        </header>
+        <div class="histogram alt" id="histSnap"></div>
+        <div class="axis"><span>0 m</span><span>50 m</span><span>90 m+</span></div>
+      </section>
+      <section class="card glass control-panel" aria-labelledby="tuneTitle">
+        <header class="card-head">
+          <div><h2 id="tuneTitle">Matcher parameters</h2><p class="card-sub">Tune live and watch the curves respond</p></div>
+          <span class="pill admin-only" hidden>Admin</span>
+        </header>
+        <div class="sliders" id="matcherSliders"></div>
+        <p class="hint" id="tuneNote">Offline benchmark: <code>node tools/validate.js --minutes 20 --vehicles 16</code> replays simulated fleets with known ground truth and reports segment and road accuracy.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ---------- SYSTEM ---------- -->
+  <section class="view" id="view-system" data-view="system" aria-labelledby="sysTitle" hidden>
+    <header class="page-head">
+      <div>
+        <h1 id="sysTitle">System</h1>
+        <p class="page-sub">How a GPS fix becomes a matched, scored position, and what this server is running.</p>
+      </div>
+      <span class="pill" id="sysHealth"><i class="dot"></i><span>Checking</span></span>
+    </header>
+
+    <section class="card surface arch-card" aria-labelledby="archTitle">
+      <header class="card-head"><div><h2 id="archTitle">Architecture</h2><p class="card-sub">Select a stage for details</p></div></header>
+      <div class="arch" id="arch" role="tablist" aria-label="Pipeline stages"></div>
+      <div class="arch-detail" id="archDetail" role="tabpanel" aria-live="polite"></div>
+    </section>
+
+    <div class="grid grid-4" id="sysStats">
+      <div class="stat surface"><span class="label">Uptime</span><span class="num stat-v" id="sysUptime">—</span></div>
+      <div class="stat surface"><span class="label">Road segments</span><span class="num stat-v" id="sysEdges">—</span></div>
+      <div class="stat surface"><span class="label">Tracked devices</span><span class="num stat-v" id="sysDevices">—</span></div>
+      <div class="stat surface"><span class="label">Stream clients</span><span class="num stat-v" id="sysClients">—</span></div>
+    </div>
+
+    <div class="grid grid-1-1">
+      <section class="card surface">
+        <header class="card-head"><div><h2>Connect a device</h2><p class="card-sub">Send fixes with an ingest key</p></div></header>
+        <pre class="code"><code>curl -X POST <span id="sysOrigin">https://your-server</span>/api/ingest \
+  -H 'x-api-key: YOUR_INGEST_KEY' \
+  -H 'content-type: application/json' \
+  -d '{"deviceId":"van-7","lat":18.5204,"lon":73.8567}'</code></pre>
+        <div class="row-actions">
+          <a class="btn btn-sm" href="/tracker"><svg class="ico"><use href="#i-phone"/></svg>Phone tracker</a>
+          <a class="btn btn-sm btn-ghost admin-only" href="/pair.html" hidden>Pair a phone</a>
+        </div>
+      </section>
+      <section class="card surface">
+        <header class="card-head"><div><h2>Access and limits</h2><p class="card-sub">This session and the server's guard rails</p></div></header>
+        <dl class="facts wide" id="sysFacts"></dl>
+      </section>
+    </div>
+  </section>
+
+  <!-- ---------- ADMIN ---------- -->
+  <section class="view" id="view-admin" data-view="admin" aria-labelledby="adminTitle" hidden>
+    <header class="page-head">
+      <div>
+        <h1 id="adminTitle">Admin</h1>
+        <p class="page-sub">People, access keys and fleets. Accounts are created here; there is no public sign-up.</p>
+      </div>
+    </header>
+
+    <div class="notice" id="adminDenied" hidden>
+      Admin access is required for this page. <a href="/login?next=/dashboard%23/admin">Sign in</a> with an admin account or the admin key.
+    </div>
+
+    <div id="adminBody" hidden>
+      <div class="grid grid-4">
+        <div class="stat surface"><span class="label">Users</span><span class="num stat-v" id="admUsers">—</span></div>
+        <div class="stat surface"><span class="label">Admins</span><span class="num stat-v" id="admAdmins">—</span></div>
+        <div class="stat surface"><span class="label">API keys</span><span class="num stat-v" id="admKeys">—</span></div>
+        <div class="stat surface"><span class="label">Fleets</span><span class="num stat-v" id="admFleets">—</span></div>
+      </div>
+
+      <section class="card surface admin-card" aria-labelledby="usersTitle">
+        <header class="card-head">
+          <div><h2 id="usersTitle">Users</h2><p class="card-sub">Admins manage everything; fleet users see only their fleet; viewers see all vehicles, read-only.</p></div>
+          <button class="btn btn-sm btn-primary" type="button" id="btnNewUser"><svg class="ico"><use href="#i-plus"/></svg>New user</button>
+        </header>
+        <div class="table-scroll">
+          <table class="admin-table" id="userTable">
+            <thead><tr><th>User</th><th>Role</th><th>Fleet</th><th>Status</th><th>Last sign-in</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint" id="usersEmpty" hidden>No user accounts yet. Create one for yourself first (role Admin), then sign in with it instead of the admin key.</p>
+      </section>
+
+      <section class="card surface admin-card" aria-labelledby="keysTitle">
+        <header class="card-head">
+          <div><h2 id="keysTitle">API keys</h2><p class="card-sub">For devices, integrations and scripts. Device keys can only send GPS fixes.</p></div>
+          <div class="row-actions"><a class="btn btn-sm btn-ghost" href="/pair.html"><svg class="ico"><use href="#i-phone"/></svg>Pair a phone</a><button class="btn btn-sm" type="button" id="btnNewKey"><svg class="ico"><use href="#i-key"/></svg>New key</button></div>
+        </header>
+        <div class="table-scroll">
+          <table class="admin-table" id="keyTable">
+            <thead><tr><th>Label</th><th>Role</th><th>Fleet</th><th>Key</th><th>Source</th><th>Last used</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="revoked" id="revokedWrap" hidden>
+          <h3 class="sub-h">Revoked configuration keys <span class="faint">stay off after restarts</span></h3>
+          <ul class="revoked-list" id="revokedList"></ul>
+        </div>
+      </section>
+
+      <section class="card surface admin-card" aria-labelledby="fleetsTitle">
+        <header class="card-head">
+          <div><h2 id="fleetsTitle">Fleets</h2><p class="card-sub">A fleet is the name devices report. Fleet users and keys only see vehicles whose fleet matches exactly.</p></div>
+        </header>
+        <ul class="fleet-grid" id="fleetList"><li class="faint">—</li></ul>
+      </section>
+    </div>
+  </section>
+</div>
+</main>
+
+<!-- Global overlays -->
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<dialog class="zone-dialog glass" id="zoneDialog" aria-labelledby="zoneDialogTitle">
+  <form method="dialog" id="zoneForm" novalidate>
+    <h2 id="zoneDialogTitle">New zone</h2>
+    <label class="field">Name
+      <input id="zfName" name="name" required maxlength="100" autocomplete="off" />
+    </label>
+    <div class="field-row">
+      <label class="field">Colour <input id="zfColor" name="color" type="color" value="#00e5ff" /></label>
+      <label class="check"><input id="zfActive" name="active" type="checkbox" checked /> Active</label>
+    </div>
+    <fieldset class="field">
+      <legend>Alert on</legend>
+      <label class="check"><input type="checkbox" name="alertOn" value="enter" checked /> Enter</label>
+      <label class="check"><input type="checkbox" name="alertOn" value="exit" checked /> Exit</label>
+      <label class="check"><input type="checkbox" name="alertOn" value="dwell" id="zfDwell" /> Dwell</label>
+    </fieldset>
+    <label class="field" id="zfDwellRow">Dwell after (seconds)
+      <input id="zfDwellSeconds" name="dwellSeconds" type="number" min="10" max="86400" step="1" value="300" />
+    </label>
+    <label class="field"><span>Only these fleets <span class="faint">(comma-separated, empty = all)</span></span>
+      <input id="zfFleets" name="fleets" autocomplete="off" placeholder="e.g. Long-haul freight" />
+    </label>
+    <label class="field"><span>Only these devices <span class="faint">(comma-separated, empty = all)</span></span>
+      <input id="zfDevices" name="devices" autocomplete="off" />
+    </label>
+    <label class="field"><span>Webhook URL <span class="faint">(optional; events are POSTed here, signed)</span></span>
+      <input id="zfWebhook" name="webhookUrl" type="url" autocomplete="off" placeholder="https://" />
+    </label>
+    <p class="notice error" id="zfError" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="zfCancel">Cancel</button>
+      <button class="btn btn-primary" type="submit" id="zfSave">Save zone</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Admin dialogs -->
+<datalist id="fleetOptions"></datalist>
+
+<dialog class="zone-dialog glass" id="userDialog" aria-labelledby="userDialogTitle">
+  <form method="dialog" id="userForm" novalidate>
+    <h2 id="userDialogTitle">New user</h2>
+    <label class="field">Username
+      <input id="ufUsername" name="username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="e.g. priya.ops" />
+    </label>
+    <label class="field"><span>Display name <span class="faint">(optional)</span></span>
+      <input id="ufDisplay" name="displayName" autocomplete="off" maxlength="80" />
+    </label>
+    <div class="field-row">
+      <label class="field">Role
+        <select id="ufRole" name="role">
+          <option value="viewer">Viewer: all vehicles, read-only</option>
+          <option value="fleet">Fleet: one fleet only</option>
+          <option value="admin">Admin: everything</option>
+        </select>
+      </label>
+    </div>
+    <label class="field" id="ufFleetRow">Fleet
+      <input id="ufFleet" name="fleetId" list="fleetOptions" autocomplete="off" maxlength="128" placeholder="e.g. Ride hailing" />
+    </label>
+    <label class="check" id="ufSetupRow"><input type="checkbox" id="ufSetup" checked /> Let them choose their own password (one-time setup link)</label>
+    <label class="field" id="ufPwRow"><span id="ufPwLabel">Password</span>
+      <span class="pw-row">
+        <input id="ufPassword" name="password" type="text" autocomplete="new-password" spellcheck="false" />
+        <button class="btn btn-sm" type="button" id="ufGenerate">Generate</button>
+      </span>
+      <span class="faint" id="ufPwHint">At least 10 characters. Share it with the person securely; they can change it after signing in.</span>
+    </label>
+    <label class="check" id="ufDisabledRow" hidden><input type="checkbox" id="ufDisabled" /> Disabled (cannot sign in)</label>
+    <p class="notice error" id="ufError" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="ufCancel">Cancel</button>
+      <button class="btn btn-primary" type="submit" id="ufSave">Create user</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="zone-dialog glass" id="keyDialog" aria-labelledby="keyDialogTitle">
+  <form method="dialog" id="keyForm" novalidate>
+    <h2 id="keyDialogTitle">New API key</h2>
+    <div id="kfInputs">
+      <label class="field">Role
+        <select id="kfRole">
+          <option value="device">Device: send GPS fixes only</option>
+          <option value="fleet">Fleet: read one fleet's data</option>
+          <option value="admin">Admin: everything</option>
+        </select>
+      </label>
+      <label class="field" id="kfFleetRow"><span>Fleet <span class="faint" id="kfFleetHint">(optional for devices: stamps every fix with this fleet)</span></span>
+        <input id="kfFleet" list="fleetOptions" autocomplete="off" maxlength="128" />
+      </label>
+      <label class="field">Label
+        <input id="kfLabel" autocomplete="off" maxlength="128" placeholder="e.g. van 7 tablet" />
+      </label>
+    </div>
+    <div id="kfResult" hidden>
+      <p class="notice ok">Key created. Copy it now: it is stored only as a hash and is never shown again.</p>
+      <div class="key-out"><code id="kfKey"></code><button class="btn btn-sm" type="button" id="kfCopy"><svg class="ico"><use href="#i-copy"/></svg>Copy</button></div>
+    </div>
+    <p class="notice error" id="kfError" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="kfCancel">Cancel</button>
+      <button class="btn btn-primary" type="submit" id="kfSave">Create key</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="zone-dialog glass" id="linkDialog" aria-labelledby="linkDialogTitle">
+  <form method="dialog" novalidate>
+    <h2 id="linkDialogTitle">Password link</h2>
+    <p class="faint" id="linkIntro">Send this link to the person. It works once and expires in 24 hours.</p>
+    <div class="key-out"><code id="linkUrl"></code><button class="btn btn-sm" type="button" id="linkCopy"><svg class="ico"><use href="#i-copy"/></svg>Copy</button></div>
+    <p class="faint" id="linkExpiry"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-primary" type="submit">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="zone-dialog glass" id="pwDialog" aria-labelledby="pwDialogTitle">
+  <form method="dialog" id="pwForm" novalidate>
+    <h2 id="pwDialogTitle">Change password</h2>
+    <label class="field">Current password
+      <input id="pwCurrent" type="password" autocomplete="current-password" />
+    </label>
+    <label class="field">New password
+      <input id="pwNext" type="password" autocomplete="new-password" />
+    </label>
+    <label class="field">Repeat new password
+      <input id="pwRepeat" type="password" autocomplete="new-password" />
+    </label>
+    <p class="faint">At least 10 characters. Your other signed-in browsers will be signed out.</p>
+    <p class="notice error" id="pwError" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="pwCancel">Cancel</button>
+      <button class="btn btn-primary" type="submit" id="pwSave">Change password</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="/js/main.js"></script>
+<script src="/js/pwa.js" defer></script>
+</body>
+</html>

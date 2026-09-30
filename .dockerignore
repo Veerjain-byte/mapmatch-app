@@ -1,0 +1,23 @@
+# Keep the build context small and secrets out of the image.
+.git
+.github
+node_modules
+data
+*.osm.pbf
+network-cache.json
+*.db
+*.db-wal
+*.db-shm
+geofences.json
+webhooks.json
+.env
+.env.*
+!.env.example
+admin-key.txt
+database-url.txt
+android-sdk
+tools/training-data.jsonl
+.claude
+docs
+test
+*.log

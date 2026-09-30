@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#05070d" />
+<title>Pair a phone · MapMatch</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/css/base.css" />
+<link rel="stylesheet" href="/css/pages.css" />
+<style>
+  .pair-grid { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
+  #qr { aspect-ratio: 1; display: grid; place-items: center; padding: 10px; border-radius: 12px; background: #fff; color: #334155; font-size: 13px; text-align: center; }
+  #qr svg { width: 100%; height: auto; display: block; }
+  #qr .error { color: #be123c; padding: 8px; }
+  .pair-facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0 0 18px; }
+  .pair-facts dt { font: 500 10.5px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); padding-top: 2px; }
+  .pair-facts dd { margin: 0; font: 500 13px var(--mono); color: var(--text); word-break: break-all; }
+  textarea.input { min-height: 84px; resize: vertical; font: 12px/1.5 var(--mono); color: var(--text-2); }
+  #warnings { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  #warnings li { padding: 8px 12px; border-radius: 8px; font-size: 13px; color: #fcd9a0; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 16px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--line, rgba(255,255,255,0.08)); }
+  .seg label { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 7px; font-size: 13px; cursor: pointer; color: var(--text-2); }
+  .seg label:has(input:checked) { background: rgba(0,229,255,0.12); color: var(--text); }
+  .seg input { accent-color: #00e5ff; }
+  @media (max-width: 640px) { .pair-grid { grid-template-columns: 1fr; } #qr { max-width: 260px; } }
+</style>
+</head>
+<body>
+<div class="bg-atmos" aria-hidden="true"></div>
+<header class="page-bar">
+  <a class="logo" href="/" aria-label="MapMatch home">
+    <span class="logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5 8.5 9l5 6.5L21 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="9" r="2.1" fill="currentColor"/><circle cx="21" cy="4.5" r="1.6" fill="currentColor"/></svg></span>
+    <span class="logo-word">MAPMATCH</span>
+  </a>
+  <nav aria-label="Main">
+    <a href="/dashboard#/system">Analytics</a>
+    <a href="/tracker">Tracker</a>
+  </nav>
+</header>
+
+<main class="page" id="main">
+  <p class="eyebrow">Device</p>
+  <h1>Pair a phone</h1>
+  <p class="lead" id="lead"></p>
+
+  <div class="seg" role="radiogroup" aria-label="What the phone uses">
+    <label><input type="radio" name="mode" value="web" checked /> Phone browser</label>
+    <label><input type="radio" name="mode" value="app" /> Android app (SDK)</label>
+  </div>
+
+  <section class="card glass">
+    <div class="pair-grid">
+      <div id="qr" aria-live="polite">Generating…</div>
+      <div>
+        <dl class="pair-facts">
+          <dt>Device</dt><dd id="deviceId">—</dd>
+          <dt>Server</dt><dd id="server">—</dd>
+          <dt>Fleet</dt><dd id="fleet">—</dd>
+          <dt id="extraLabel">Expires</dt><dd id="extra">—</dd>
+        </dl>
+        <label class="field">Fleet <span class="faint">(optional, binds the phone to that fleet)</span>
+          <input id="fleetIn" placeholder="e.g. Delivery" autocomplete="off" />
+        </label>
+        <label class="field">Server address the phone should use <span class="faint">(optional)</span>
+          <input id="serverIn" placeholder="auto" autocomplete="off" />
+        </label>
+        <div class="row">
+          <button class="btn btn-primary" id="new" type="button">New pairing code</button>
+          <button class="btn btn-ghost" id="copy" type="button" disabled>Copy link</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card surface">
+    <label class="field" for="link">Pairing link</label>
+    <textarea class="input" id="link" readonly></textarea>
+    <ul id="warnings"></ul>
+    <p class="hint" id="hint"></p>
+  </section>
+</main>
+
+<script src="/js/pair.js"></script>
+</body>
+</html>

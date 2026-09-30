@@ -1,0 +1,78 @@
+# Install, test and build the container on every push and pull request.
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Oldest supported (better-sqlite3 12 needs 20+) and the Docker image version.
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      # better-sqlite3 ships prebuilt binaries for these Node versions; no compiler needed.
+      - run: npm ci
+      - run: npm test
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: mapmatch-analytics:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      # Boot the image on a small synthetic road grid (no OSM download in CI):
+      # it must report healthy, serve the pages, accept an authenticated fix
+      # and stop cleanly on SIGTERM.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Smoke test
+        run: |
+          mkdir -p ci-data
+          node --input-type=module -e "import fs from 'node:fs'; import { writeGridCache } from './test/helpers/grid.js'; fs.copyFileSync(writeGridCache(), 'ci-data/network-cache.json')"
+          chmod -R a+rX ci-data
+          docker run -d --name mm -p 8080:8080 -v "$PWD/ci-data:/ci:ro" \
+            -e OSM_CACHE=/ci/network-cache.json \
+            -e ADMIN_TOKEN=ci-admin-token-0123456789 \
+            -e INGEST_API_KEYS=ci-ingest-key-0123456789 \
+            -e BOOTSTRAP_ON_START=0 \
+            mapmatch-analytics:ci
+          code=000
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /tmp/health.json -w '%{http_code}' http://127.0.0.1:8080/api/health || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          cat /tmp/health.json; echo
+          test "$code" = "200"
+          curl -sf -o /dev/null http://127.0.0.1:8080/
+          curl -sf -o /dev/null http://127.0.0.1:8080/dashboard
+          curl -sf -X POST http://127.0.0.1:8080/api/ingest \
+            -H 'x-api-key: ci-ingest-key-0123456789' -H 'content-type: application/json' \
+            -d '{"deviceId":"ci-1","lat":18.5205,"lon":73.8502}'
+          echo
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8080/api/ingest -d '{}')" = "401"
+          docker stop -t 15 mm
+          test "$(docker inspect -f '{{.State.ExitCode}}' mm)" = "0"
+          docker logs mm | tail -20

@@ -1,0 +1,38 @@
+/* Standalone pages (phone tracker, device pairing): the app's navbar look
+   and a single centred column. Built on base.css. */
+
+.page-bar {
+  position: sticky; top: 0; z-index: 30; height: 58px;
+  display: flex; align-items: center; gap: 16px;
+  padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+  background: rgba(5, 7, 13, 0.8); border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+.page-bar .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text); }
+.page-bar .logo-mark {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--cyan);
+  background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.25); box-shadow: 0 0 14px rgba(0, 229, 255, 0.18);
+}
+.page-bar .logo-mark svg { width: 17px; height: 17px; }
+.page-bar .logo-word { font: 700 13px/1 var(--sans); letter-spacing: 0.26em; }
+.page-bar nav { margin-left: auto; display: flex; gap: 2px; }
+.page-bar nav a { display: inline-flex; align-items: center; height: 34px; padding: 0 11px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+.page-bar nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+.page-bar nav a[aria-current="page"] { color: var(--text); background: rgba(0, 229, 255, 0.08); }
+
+.page { width: min(720px, 100%); margin: 0 auto; padding: 30px max(16px, env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom)); }
+.page h1 { font-size: clamp(26px, 5vw, 32px); letter-spacing: -0.03em; margin: 8px 0 8px; }
+.page .lead { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+.page .card { padding: 20px; margin-bottom: 14px; }
+.page .card h2 { font-size: 14.5px; margin-bottom: 14px; }
+.page .notice { margin-bottom: 14px; }
+.page .hint { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin-top: 10px; }
+.page .field { margin-bottom: 14px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+.row > * { flex: 1 1 160px; }
+.btn-block { width: 100%; min-height: 52px; font-size: 15.5px; border-radius: 12px; }
+
+@media (max-width: 480px) {
+  .page-bar .logo-word { display: none; }
+  .page-bar nav a { padding: 0 8px; font-size: 13px; }
+}

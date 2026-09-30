@@ -1,0 +1,24 @@
+{
+  "name": "mapmatch-analytics",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Map-matching analytics dashboard: snaps live GPS streams to a road network over India.",
+  "scripts": {
+    "dev": "node server/index.js",
+    "start": "node server/index.js",
+    "start:nosim": "node server/index.js --no-sim",
+    "test": "node tools/run-tests.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "ioredis": "^6.0.0",
+    "mysql2": "^3.24.4",
+    "osm-pbf-parser-node": "^1.1.4",
+    "qrcode": "^1.5.4"
+  },
+  "license": "UNLICENSED"
+}

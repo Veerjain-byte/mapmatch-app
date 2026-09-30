@@ -1,0 +1,18 @@
+/* Phone tracker page, on base.css + pages.css. */
+
+.status-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.status-head h2 { margin: 0 !important; }
+.status-card .pill.tracking { color: var(--cyan-2); border-color: var(--cyan-line); background: rgba(0, 229, 255, 0.08); }
+.status-card .pill.tracking::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.status-card .pill.waiting { color: var(--text-2); }
+.status-card .pill.offline { color: #fcd9a0; border-color: rgba(245, 158, 11, 0.4); }
+.status-card .pill.error { color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
+
+.readout { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin: 16px 0 14px; }
+.readout div { border-left: 1px solid var(--line-2); padding-left: 12px; min-width: 0; }
+.readout dt { font: 500 10px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+.readout dd { margin: 4px 0 0; font: 500 15px var(--mono); color: var(--text); overflow-wrap: anywhere; }
+.status-card .btn-block { margin-top: 14px; }
+#btnToggle.stop { color: var(--text); background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.55); box-shadow: none; }
+#btnToggle.stop:hover { box-shadow: 0 0 20px rgba(244, 63, 94, 0.25); }
+.check { margin: 4px 0; }

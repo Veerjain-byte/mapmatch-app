@@ -1,0 +1,64 @@
+#
+# MapMatch Analytics container for hosts without a persistent disk
+# (Render's free plan). Used by render.yaml.
+#
+# The difference from Dockerfile: the road network is built into the image
+# at build time, so a cold start (the free plan sleeps when idle) only loads
+# the cache instead of downloading a 210 MB extract and rebuilding it on a
+# 512 MB instance. The SQLite database still lives in /app/data, which on a
+# host without a disk is wiped on every restart, sleep or deploy.
+#
+#   docker build -f Dockerfile.free -t mapmatch-free .
+#   docker run -p 8080:8080 -e ADMIN_TOKEN=... -e INGEST_API_KEYS=... mapmatch-free
+#
+# OSM_BBOX picks the area (default Pune). Keep it small: the build and the
+# 512 MB runtime both hold the whole network in memory.
+
+ARG NODE_VERSION=22
+
+FROM node:${NODE_VERSION}-bookworm-slim AS deps
+WORKDIR /app
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 make g++ \
+ && rm -rf /var/lib/apt/lists/*
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+
+# Download the extract and build the network cache once, at image build time.
+FROM node:${NODE_VERSION}-bookworm-slim AS network
+ARG OSM_BBOX=73.70,18.40,74.05,18.70
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json ./
+COPY server ./server
+COPY tools ./tools
+RUN OSM_BBOX="$OSM_BBOX" DATA_DIR=/tmp/osm OSM_CACHE=/app/baked/network-cache.json KEEP_EXTRACT=0 \
+    bash tools/bootstrap-data.sh \
+ && rm -rf /tmp/osm
+
+FROM node:${NODE_VERSION}-bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    PORT=8080 \
+    OSM_CACHE=/app/baked/network-cache.json \
+    DATA_DIR=/app/data \
+    DB_PATH=/app/data/mapmatch.db \
+    GEOFENCE_FILE=/app/data/geofences.json \
+    WEBHOOK_FILE=/app/data/webhooks.json \
+    NODE_OPTIONS=--max-old-space-size=384
+COPY --from=deps --chown=node:node /app/node_modules ./node_modules
+COPY --from=network --chown=node:node /app/baked ./baked
+COPY --chown=node:node package.json ./
+COPY --chown=node:node server ./server
+COPY --chown=node:node public ./public
+COPY --chown=node:node tools ./tools
+RUN mkdir -p /app/data && chown node:node /app/data
+USER node
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||8080)+'/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+CMD ["node", "server/index.js"]

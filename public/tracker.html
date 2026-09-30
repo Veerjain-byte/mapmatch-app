@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#05070d" />
+<meta name="description" content="Turn this phone into a GPS tracker for MapMatch Analytics." />
+<title>Phone tracker · MapMatch</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<link rel="stylesheet" href="/css/base.css" />
+<link rel="stylesheet" href="/css/pages.css" />
+<link rel="stylesheet" href="/css/tracker.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="bg-atmos" aria-hidden="true"></div>
+<header class="page-bar">
+  <a class="logo" href="/" aria-label="MapMatch home">
+    <span class="logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5 8.5 9l5 6.5L21 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="9" r="2.1" fill="currentColor"/><circle cx="21" cy="4.5" r="1.6" fill="currentColor"/></svg></span>
+    <span class="logo-word">MAPMATCH</span>
+  </a>
+  <nav aria-label="Main">
+    <a href="/dashboard">Analytics</a>
+    <a href="/tracker" aria-current="page">Tracker</a>
+  </nav>
+</header>
+
+<main class="page" id="main">
+  <p class="eyebrow">Device</p>
+  <h1>Phone tracker</h1>
+  <p class="lead">Sends this phone's GPS position to the server, where it is matched to the road network and shown on the dashboard.</p>
+
+  <!-- Shown when location cannot work on this page at all. -->
+  <div class="notice error" id="secureNotice" hidden>
+    <strong>Location needs HTTPS.</strong> Browsers only give GPS to pages served over HTTPS
+    (or from <code>localhost</code> on this device). Open this page at its <code>https://</code> address.
+  </div>
+  <div class="notice error" id="noGeoNotice" hidden>This browser has no location support.</div>
+  <div class="notice" id="pairNotice" role="status" aria-live="polite" hidden></div>
+
+  <section class="card glass status-card" aria-labelledby="statusTitle">
+    <div class="status-head">
+      <h2 id="statusTitle">Status</h2>
+      <span class="pill" id="statePill" role="status" aria-live="polite">stopped</span>
+    </div>
+    <dl class="readout">
+      <div><dt>Position</dt><dd class="mono" id="rPos">–</dd></div>
+      <div><dt>Accuracy</dt><dd class="mono" id="rAcc">–</dd></div>
+      <div><dt>Speed</dt><dd class="mono" id="rSpeed">–</dd></div>
+      <div><dt>Heading</dt><dd class="mono" id="rHeading">–</dd></div>
+      <div><dt>Last fix</dt><dd class="mono" id="rAge">–</dd></div>
+      <div><dt>Sent</dt><dd class="mono" id="rSent">0</dd></div>
+      <div><dt>Waiting to send</dt><dd class="mono" id="rQueued">0</dd></div>
+      <div><dt>Screen</dt><dd class="mono" id="rWake">–</dd></div>
+    </dl>
+    <p class="hint" id="rServer" aria-live="polite"></p>
+    <button class="btn btn-primary btn-block" id="btnToggle" type="button">Start tracking</button>
+  </section>
+
+  <form class="card surface" id="settings" autocomplete="off" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">Settings</h2>
+    <label class="field">Device ID
+      <input class="input" id="deviceId" name="deviceId" maxlength="64" required spellcheck="false" />
+    </label>
+    <label class="field">Ingest API key
+      <input id="apiKey" name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="one of the server's INGEST_API_KEYS" />
+    </label>
+    <label class="check"><input type="checkbox" id="rememberKey" checked /> Remember the key on this phone</label>
+    <div class="row">
+      <label class="field">Send every
+        <select id="interval">
+          <option value="2000">2 s</option>
+          <option value="5000" selected>5 s</option>
+          <option value="10000">10 s</option>
+          <option value="30000">30 s</option>
+        </select>
+      </label>
+      <label class="field">Fleet (optional)
+        <input id="fleet" name="fleet" maxlength="64" spellcheck="false" />
+      </label>
+    </div>
+    <label class="check"><input type="checkbox" id="keepAwake" checked /> Keep the screen on while tracking</label>
+    <p class="hint">The key is stored in this browser only (localStorage). Anyone with access to this phone's browser can read it; use a key made for this device so it can be revoked on its own.</p>
+    <button class="btn btn-ghost" type="button" id="btnForget">Forget saved key</button>
+  </form>
+
+  <p class="hint">Tracking stops when the browser suspends this tab (screen off on most phones, or switching apps). For all-day tracking, use the Android SDK in <code>android-sdk/</code>.</p>
+</main>
+
+<script type="module" src="/js/tracker.js"></script>
+<script src="/js/pwa.js" defer></script>
+</body>
+</html>

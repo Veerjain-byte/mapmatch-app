@@ -1,0 +1,40 @@
+# Paid Render Blueprint (Starter plan, persistent disk): data survives
+# restarts and deploys. To use it, copy this file over render.yaml in the repo
+# root, push, and sync the Blueprint in Render.
+services:
+  - type: web
+    name: mapmatch
+    runtime: docker
+    plan: starter
+    # One instance only: live tracks and stream clients are held in memory.
+    numInstances: 1
+    healthCheckPath: /api/health
+    disk:
+      name: mapmatch-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: BOOTSTRAP_ON_START
+        value: "1"
+      - key: KEEP_EXTRACT
+        value: "0"
+      - key: OSM_BBOX
+        value: 73.70,18.40,74.05,18.70
+      - key: SIM_ENABLED
+        value: "1"
+      # Secrets: generated once by Render; read them in the dashboard.
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: INGEST_API_KEYS
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      # Set to your service URL (Settings > custom domain or onrender.com URL).
+      - key: PUBLIC_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

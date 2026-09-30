@@ -1,0 +1,47 @@
+# Fly.io: fly launch --no-deploy (keep this file), then
+#   fly volumes create mapmatch_data --size 1 --region bom
+#   fly secrets set ADMIN_TOKEN=$(openssl rand -hex 24) INGEST_API_KEYS=$(openssl rand -hex 24) SESSION_SECRET=$(openssl rand -hex 32)
+#   fly deploy
+app = "mapmatch"
+primary_region = "bom"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+  TRUST_PROXY = "1"
+  BOOTSTRAP_ON_START = "1"
+  KEEP_EXTRACT = "0"
+  OSM_BBOX = "73.70,18.40,74.05,18.70"
+  SIM_ENABLED = "1"
+
+[mounts]
+  source = "mapmatch_data"
+  destination = "/app/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Live tracks and SSE clients live in memory: a stopped machine loses them
+  # and a second machine would see a different fleet. Keep exactly one up.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 200
+    hard_limit = 250
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/health"
+    interval = "30s"
+    timeout = "5s"
+    # First boot downloads and builds the road network.
+    grace_period = "10m"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"

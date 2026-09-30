@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#05070d" />
+<meta name="referrer" content="no-referrer" />
+<title>Set your password · MapMatch</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/css/base.css" />
+<link rel="stylesheet" href="/css/pages.css" />
+</head>
+<body>
+<div class="bg-atmos" aria-hidden="true"></div>
+<header class="page-bar">
+  <a class="logo" href="/" aria-label="MapMatch home">
+    <span class="logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5 8.5 9l5 6.5L21 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="9" r="2.1" fill="currentColor"/><circle cx="21" cy="4.5" r="1.6" fill="currentColor"/></svg></span>
+    <span class="logo-word">MAPMATCH</span>
+  </a>
+</header>
+<main class="page" id="main" style="max-width:460px">
+  <p class="eyebrow">Account</p>
+  <h1>Set your password</h1>
+  <p class="lead" id="who">Checking your link…</p>
+  <p class="notice error" id="bad" role="alert" hidden></p>
+  <form class="card glass" id="form" hidden novalidate>
+    <label class="field">New password
+      <input id="pw" type="password" autocomplete="new-password" minlength="10" required />
+    </label>
+    <label class="field">Repeat it
+      <input id="pw2" type="password" autocomplete="new-password" minlength="10" required />
+    </label>
+    <p class="hint">At least 10 characters, not containing your username. This link works once.</p>
+    <p class="notice error" id="err" role="alert" hidden></p>
+    <button class="btn btn-primary btn-block" type="submit" id="save">Set password</button>
+  </form>
+  <div class="card glass" id="done" hidden>
+    <p class="notice ok">Password set. You can sign in now.</p>
+    <a class="btn btn-primary btn-block" href="/login?next=/dashboard" style="margin-top:14px">Sign in</a>
+  </div>
+</main>
+<script type="module" src="/js/reset.js"></script>
+</body>
+</html>

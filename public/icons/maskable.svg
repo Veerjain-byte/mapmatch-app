@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed background; the mark stays inside the 80% safe zone. -->
+  <rect width="512" height="512" fill="#0f172a"/>
+  <g transform="translate(256 256) scale(0.62) translate(-256 -256)">
+    <path d="M84 388 L204 150 L306 318 L428 116" fill="none" stroke="#38bdf8" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="204" cy="150" r="38" fill="#a855f7"/>
+    <circle cx="306" cy="318" r="30" fill="#a855f7" opacity=".75"/>
+  </g>
+</svg>

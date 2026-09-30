@@ -1,0 +1,17 @@
+LICENSE PLACEHOLDER
+
+Copyright (c) 2026 Yash Trivedi. All rights reserved.
+
+No license has been chosen for this project yet. Until one is, no permission
+is granted to use, copy, modify or distribute this software, except as allowed
+by law.
+
+To open-source it, replace this file with the full text of a license such as
+MIT (https://opensource.org/license/mit) or Apache-2.0
+(https://www.apache.org/licenses/LICENSE-2.0), and update the "license" field
+in package.json.
+
+Third-party components keep their own licenses:
+  public/vendor/maplibre-gl@4.7.1/   BSD-3-Clause (see LICENSE.txt in that folder)
+  OpenStreetMap data                 ODbL, © OpenStreetMap contributors
+  npm dependencies                   see node_modules/*/LICENSE
