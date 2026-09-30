@@ -47,20 +47,51 @@ command -v node >/dev/null 2>&1 || { echo "node is required" >&2; exit 1; }
 mkdir -p "$DATA_DIR"
 EXTRACT="$DATA_DIR/$(basename "${OSM_EXTRACT_URL%%\?*}")"
 
+# fetch URL OUT: download with resume; a small redirect cap so a redirect
+# loop fails fast instead of after 50 hops.
+fetch() {
+  if command -v curl >/dev/null 2>&1; then
+    curl -fL --max-redirs 10 --retry 3 --retry-delay 5 -C - -o "$2" "$1"
+  elif command -v wget >/dev/null 2>&1; then
+    wget --max-redirect=10 -c -O "$2" "$1"
+  else
+    echo "Need curl or wget to download the extract." >&2
+    return 127
+  fi
+}
+fetch_text() { # URL -> stdout
+  if command -v curl >/dev/null 2>&1; then curl -fsSL --max-redirs 10 "$1"; else wget -q --max-redirect=10 -O - "$1"; fi
+}
+
 echo "==> Downloading $OSM_EXTRACT_URL"
 echo "    to $EXTRACT (resumes a partial download)"
-if command -v curl >/dev/null 2>&1; then
-  curl -fL --retry 3 --retry-delay 5 -C - -o "$EXTRACT" "$OSM_EXTRACT_URL"
-  MD5_OK=0
-  curl -fsSL -o "$EXTRACT.md5" "$OSM_EXTRACT_URL.md5" 2>/dev/null && MD5_OK=1 || rm -f "$EXTRACT.md5"
-elif command -v wget >/dev/null 2>&1; then
-  wget -c -O "$EXTRACT" "$OSM_EXTRACT_URL"
-  MD5_OK=0
-  wget -q -O "$EXTRACT.md5" "$OSM_EXTRACT_URL.md5" && MD5_OK=1 || rm -f "$EXTRACT.md5"
-else
-  echo "Need curl or wget to download the extract." >&2
-  exit 1
+if ! fetch "$OSM_EXTRACT_URL" "$EXTRACT"; then
+  # Geofabrik's "-latest" alias sometimes breaks (for example a redirect
+  # loop). Its region page also lists dated copies (name-YYMMDD.osm.pbf):
+  # take the newest one instead.
+  rm -f "$EXTRACT"
+  case "$OSM_EXTRACT_URL" in
+    *-latest.osm.pbf)
+      BASE_URL="${OSM_EXTRACT_URL%-latest.osm.pbf}"
+      NAME="$(basename "$BASE_URL")"
+      echo "==> The -latest link failed; looking for a dated extract on $BASE_URL.html"
+      DATED="$(fetch_text "$BASE_URL.html" | grep -oE "${NAME}-[0-9]{6}\.osm\.pbf" | sort -u | sort -r | head -n 3 || true)"
+      [ -n "$DATED" ] || { echo "No dated extract found on $BASE_URL.html" >&2; exit 1; }
+      OK=0
+      for f in $DATED; do
+        OSM_EXTRACT_URL="$(dirname "$BASE_URL")/$f"
+        EXTRACT="$DATA_DIR/$f"
+        echo "==> Downloading $OSM_EXTRACT_URL"
+        if fetch "$OSM_EXTRACT_URL" "$EXTRACT"; then OK=1; break; fi
+        rm -f "$EXTRACT"
+      done
+      [ "$OK" = "1" ] || { echo "Could not download any dated extract either." >&2; exit 1; }
+      ;;
+    *) echo "Download failed: $OSM_EXTRACT_URL" >&2; exit 1 ;;
+  esac
 fi
+MD5_OK=0
+fetch_text "$OSM_EXTRACT_URL.md5" > "$EXTRACT.md5" 2>/dev/null && [ -s "$EXTRACT.md5" ] && MD5_OK=1 || rm -f "$EXTRACT.md5"
 
 if [ "$MD5_OK" = "1" ]; then
   echo "==> Verifying checksum"
