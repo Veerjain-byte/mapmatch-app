@@ -2,6 +2,8 @@
 // pipeline (ingest.js, worker.js, gateway.js), so both modes parse, validate
 // and serialise fixes identically.
 
+import zlib from 'node:zlib';
+
 export const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -21,14 +23,29 @@ export const MIME = {
 export const round1 = (v) => Math.round(v * 10) / 10;
 export const round3 = (v) => Math.round(v * 1000) / 1000;
 
-export function json(res, code, body) {
-  const data = JSON.stringify(body);
-  res.writeHead(code, {
-    'content-type': 'application/json; charset=utf-8',
-    'content-length': Buffer.byteLength(data),
-    'cache-control': 'no-store',
-  });
+/** True when the client accepts gzip (every browser does). */
+export function acceptsGzip(req) {
+  return !!req && /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''));
+}
+
+/**
+ * Send a JSON (or pre-serialised) body, gzipped when it is worth it: road
+ * geometry compresses about 4x, which matters on phones and slow links.
+ * `gz` may hold an already compressed copy of `data` (cached payloads).
+ */
+export function sendJsonText(res, code, data, gz = null) {
+  const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', vary: 'accept-encoding' };
+  if (Buffer.byteLength(data) > 2048 && acceptsGzip(res.req)) {
+    const body = gz || zlib.gzipSync(data, { level: 4 });
+    res.writeHead(code, { ...headers, 'content-encoding': 'gzip', 'content-length': body.length });
+    return res.end(body);
+  }
+  res.writeHead(code, { ...headers, 'content-length': Buffer.byteLength(data) });
   res.end(data);
+}
+
+export function json(res, code, body) {
+  sendJsonText(res, code, JSON.stringify(body));
 }
 
 export function readBody(req, limit = 64 * 1024) {

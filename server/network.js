@@ -1100,7 +1100,7 @@ export class RoadNetwork {
    * last) until `limit` segments are reached; a class that does not fit whole
    * is left out rather than drawn with holes.
    */
-  toGeometry(limit = Number(process.env.GEOMETRY_LIMIT || 400000)) {
+  toGeometry(limit = Number(process.env.GEOMETRY_LIMIT || 40000)) {
     const perHw = new Array(HIGHWAY_TYPES.length).fill(0);
     for (const e of this.edges) perHw[HIGHWAY_TYPES.indexOf(e.highway)]++;
     const include = new Array(HIGHWAY_TYPES.length).fill(false);

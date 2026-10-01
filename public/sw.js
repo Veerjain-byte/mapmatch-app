@@ -7,7 +7,7 @@
 // Assets: served from cache, refreshed in the background (the next load gets
 // the new version). Bump VERSION to drop old caches on deploy.
 
-const VERSION = 'mapmatch-shell-v7';
+const VERSION = 'mapmatch-shell-v8';
 const SHELL = [
   '/',
   '/dashboard',

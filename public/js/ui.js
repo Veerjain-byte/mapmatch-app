@@ -157,10 +157,13 @@ export function hexA(hex, a) {
 
 export function drawSparkline(canvas, values, color, opts = {}) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const w = canvas.clientWidth || canvas.width;
-  const h = canvas.clientHeight || canvas.height;
+  // CSS size only. While the view is hidden this is 0 and there is nothing
+  // to draw. (Falling back to canvas.width here once made hidden canvases
+  // double in size on every update until the phone's browser tab crashed.)
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
   if (!w || !h) return;
-  if (canvas.width !== Math.round(w * dpr)) {
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
   }

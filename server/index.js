@@ -19,6 +19,7 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 import os from 'node:os';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,6 +36,7 @@ import { Store } from './db.js';
 import {
   MIME,
   json,
+  sendJsonText,
   readBody,
   parseFixes,
   validateFix,
@@ -416,6 +418,7 @@ console.log(
 
 // Road geometry for the map is large and never changes, so serialise it once.
 let networkPayload = null;
+let networkGzip = null; // gzipped copy of networkPayload, built on first request
 function networkJSON() {
   if (!networkPayload) {
     const geometry = net.toGeometry();
@@ -770,12 +773,8 @@ async function handleRequest(req, res) {
     // ---- reference data ----------------------------------------------------
     if (route === '/api/network' && req.method === 'GET') {
       const data = networkJSON();
-      res.writeHead(200, {
-        'content-type': 'application/json; charset=utf-8',
-        'content-length': Buffer.byteLength(data),
-        'cache-control': 'no-store',
-      });
-      return res.end(data);
+      networkGzip ||= zlib.gzipSync(data, { level: 6 });
+      return sendJsonText(res, 200, data, networkGzip);
     }
 
     // Road segments inside the current map view, for street-level detail.
@@ -795,7 +794,9 @@ async function handleRequest(req, res) {
       // Level of detail by zoom: HIGHWAY_TYPES index of the least important
       // road type to include (10 unclassified, 11 residential, 12 service).
       const maxRank = z >= 14 ? 12 : z >= 12.5 ? 11 : z >= 11 ? 10 : 9;
-      return json(res, 200, net.geometryInBox(box, maxRank));
+      // Phones ask for fewer segments (the most important roads are kept).
+      const limit = Math.max(2000, Math.min(150000, Number(q.get('limit')) || 150000));
+      return json(res, 200, net.geometryInBox(box, maxRank, limit));
     }
 
     // ---- persisted history -------------------------------------------------

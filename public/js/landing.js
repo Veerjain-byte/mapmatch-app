@@ -290,14 +290,30 @@ let viz = null;
 let raf = 0;
 let running = false;
 let last = 0;
+// The hero animation only runs while the hero is on screen: once the visitor
+// scrolls down, phones get their CPU back for scrolling.
+let heroOnScreen = true;
+let heroObserver = null;
+// Touch devices: the page-sized background is drawn once, not animated; only
+// the small illustration moves, so scrolling stays smooth.
+const staticField = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+let fieldDrawnFor = '';
 
 function loop(now) {
   if (!running) return;
   raf = requestAnimationFrame(loop);
-  if (document.hidden || now - last < 32) return; // ~30 fps is plenty for ambient motion
+  if (document.hidden || !heroOnScreen || now - last < 32) return; // ~30 fps is plenty for ambient motion
   const dt = last ? Math.min(100, now - last) : 16;
   last = now;
-  field.frame(now, dt);
+  if (staticField) {
+    const size = `${field.canvas.clientWidth}x${field.canvas.clientHeight}`;
+    if (size !== fieldDrawnFor) {
+      fieldDrawnFor = size;
+      field.frame(now, 16);
+    }
+  } else {
+    field.frame(now, dt);
+  }
   viz.frame(now, dt);
 }
 
@@ -312,6 +328,12 @@ function still() {
 export function startLanding() {
   field ||= new Field($('heroBg'));
   viz ||= new MatchViz($('heroViz'));
+  if (!heroObserver && 'IntersectionObserver' in window) {
+    heroObserver = new IntersectionObserver((entries) => {
+      heroOnScreen = entries.some((e) => e.isIntersecting);
+    });
+    heroObserver.observe($('heroViz'));
+  }
   if (reducedMotion.matches) {
     requestAnimationFrame(still);
   } else if (!running) {

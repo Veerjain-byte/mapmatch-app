@@ -77,3 +77,23 @@ test('no navigation or routing UI remains in the frontend', () => {
   }
   assert.ok(!fs.existsSync(path.join(PUBLIC, 'navigation.html')));
 });
+
+test('sparklines never grow while their view is hidden', async () => {
+  // Regression: a hidden canvas (CSS size 0) used to fall back to its pixel
+  // size and double on every update, until phones killed the tab.
+  globalThis.window ||= { devicePixelRatio: 2 };
+  globalThis.matchMedia ||= () => ({ matches: false, addEventListener() {}, addListener() {} });
+  const { drawSparkline } = await import('../public/js/ui.js');
+  let drawn = 0;
+  const ctx = new Proxy({}, { get: (_, k) => (k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
+  const hidden = { clientWidth: 0, clientHeight: 0, width: 300, height: 60, getContext: () => (drawn++, ctx) };
+  for (let i = 0; i < 20; i++) drawSparkline(hidden, [0.2, 0.5, 0.9], '#00e5ff', { min: 0, max: 1 });
+  assert.equal(hidden.width, 300);
+  assert.equal(hidden.height, 60);
+  assert.equal(drawn, 0);
+
+  const shown = { clientWidth: 120, clientHeight: 24, width: 300, height: 150, getContext: () => (drawn++, ctx) };
+  for (let i = 0; i < 20; i++) drawSparkline(shown, [0.2, 0.5, 0.9], '#00e5ff', { min: 0, max: 1 });
+  assert.equal(shown.width, 240, 'CSS width x devicePixelRatio, stable');
+  assert.equal(shown.height, 48);
+});

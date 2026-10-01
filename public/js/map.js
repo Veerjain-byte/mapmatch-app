@@ -20,7 +20,14 @@ const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_MAX_ZOOM = 19;
 const TILE_FILTER = 'invert(1) hue-rotate(180deg) brightness(0.78) contrast(0.9) saturate(0.15)';
 const TILE_TINT = 'rgba(5,7,13,0.52)'; // pulls the grey toward PALETTE.bg
-const TILE_CACHE = 600;
+// Phones and small-memory devices: a decoded 256 px tile costs ~256 KB, so a
+// big cache is what makes mobile Chrome kill the tab ("Aw, Snap!").
+const LOW_MEMORY =
+  (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) ||
+  (typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 4);
+const TILE_CACHE = LOW_MEMORY ? 60 : 240;
+// Street segments requested per view; the server keeps the most important.
+const DETAIL_LIMIT = LOW_MEMORY ? 25000 : 120000;
 // Required by the OpenStreetMap licence (ODbL); kept small and unobtrusive.
 const TILE_ATTRIBUTION = '\u00a9 OpenStreetMap contributors';
 const DETAIL_MIN_ZOOM = 11; // below this the overview geometry is enough
@@ -1129,6 +1136,7 @@ export class MapView {
     }
     if (!load) return null;
     img = new Image();
+    const entry = { dark: null, failed: false };
     img.onload = () => {
       // Recolour once here rather than filtering every frame.
       const c = document.createElement('canvas');
@@ -1140,7 +1148,10 @@ export class MapView {
       cx.filter = 'none';
       cx.fillStyle = TILE_TINT;
       cx.fillRect(0, 0, c.width, c.height);
-      img.dark = c;
+      entry.dark = c;
+      // Only the recoloured copy is drawn: let the decoded image go.
+      img.onload = img.onerror = null;
+      img.src = '';
       // Tiles arrive in bursts; rebuild the cache once per burst.
       clearTimeout(this.tileBumpTimer);
       this.tileBumpTimer = setTimeout(() => {
@@ -1149,14 +1160,17 @@ export class MapView {
       }, 60);
     };
     img.onerror = () => {
-      img.failed = true;
+      entry.failed = true;
     };
     img.src = this.tileUrl(z, x, y);
-    this.tiles.set(key, img);
+    this.tiles.set(key, entry);
     while (this.tiles.size > TILE_CACHE) {
-      this.tiles.delete(this.tiles.keys().next().value);
+      const oldest = this.tiles.keys().next().value;
+      const old = this.tiles.get(oldest);
+      if (old.dark) old.dark.width = old.dark.height = 0; // free the pixels now, not at GC
+      this.tiles.delete(oldest);
     }
-    return img;
+    return entry;
   }
 
   drawTiles() {
@@ -1241,6 +1255,7 @@ export class MapView {
       maxLat: box.maxLat.toFixed(5),
       maxLon: box.maxLon.toFixed(5),
       z: this.zoom.toFixed(2),
+      limit: String(DETAIL_LIMIT),
     });
     try {
       const res = await fetch(`/api/roads?${q}`);
