@@ -610,6 +610,25 @@
         </div>
       </section>
 
+      <section class="card surface admin-card" aria-labelledby="exportTitle">
+        <header class="card-head">
+          <div><h2 id="exportTitle">Export data</h2><p class="card-sub">Download stored GPS fixes (raw and matched positions, road, confidence, snap distance) as a CSV file. Fixes older than the retention window are deleted, so export after each trip.</p></div>
+          <button class="btn btn-sm btn-primary" type="button" id="btnExportCsv">Export CSV</button>
+        </header>
+        <div class="field-row">
+          <label class="field">Vehicle
+            <select id="exDevice"><option value="">All vehicles</option></select>
+          </label>
+          <label class="field">From (optional)
+            <input id="exSince" type="datetime-local" />
+          </label>
+          <label class="field">To (optional)
+            <input id="exUntil" type="datetime-local" />
+          </label>
+          <label class="check"><input id="exMatched" type="checkbox" /> Matched fixes only</label>
+        </div>
+      </section>
+
       <section class="card surface admin-card" aria-labelledby="fleetsTitle">
         <header class="card-head">
           <div><h2 id="fleetsTitle">Fleets</h2><p class="card-sub">A fleet is the name devices report. Fleet users and keys only see vehicles whose fleet matches exactly.</p></div>

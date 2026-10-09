@@ -389,6 +389,36 @@ export class Store {
     };
   }
 
+  /**
+   * Every stored fix (raw and matched, unmatched ones included) for CSV export,
+   * oldest first per device. Streams row by row so a big export stays flat in memory.
+   * @param {{deviceId?: string|null, since?: number|null, until?: number|null, matchedOnly?: boolean}} [opts]
+   */
+  *exportFixes({ deviceId = null, since = null, until = null, matchedOnly = false } = {}) {
+    this.flush();
+    const where = [];
+    const args = [];
+    if (deviceId) {
+      where.push('f.device_id = ?');
+      args.push(deviceId);
+    }
+    if (since != null) {
+      where.push('f.ts >= ?');
+      args.push(since);
+    }
+    if (until != null) {
+      where.push('f.ts <= ?');
+      args.push(until);
+    }
+    if (matchedOnly) where.push('f.matched_lat IS NOT NULL');
+    const sql = `SELECT f.device_id, d.fleet, f.ts, f.raw_lat, f.raw_lon, f.matched_lat, f.matched_lon,
+                        f.edge_id, f.road, f.confidence, f.snap_dist, f.speed, f.heading, f.accuracy
+                 FROM fixes f LEFT JOIN devices d ON d.id = f.device_id
+                 ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+                 ORDER BY f.device_id, f.ts, f.id`;
+    yield* this.db.prepare(sql).iterate(...args);
+  }
+
   // ---- retention ---------------------------------------------------------------------------
 
   prune(now = Date.now()) {

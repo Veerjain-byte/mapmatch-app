@@ -799,6 +799,58 @@ async function handleRequest(req, res) {
       return json(res, 200, net.geometryInBox(box, maxRank, limit));
     }
 
+    // ---- CSV export (admin only) ---------------------------------------------
+    // GET /api/export/fixes.csv?deviceId=&since=&until=&matchedOnly=1
+    // since / until: epoch ms or an ISO date. Downloads every stored fix (raw and
+    // matched) still inside FIX_RETENTION_HOURS.
+    if (route === '/api/export/fixes.csv' && req.method === 'GET') {
+      if (!who || who.role !== 'admin') return json(res, 403, { error: 'only an admin can export data' });
+      const parseTime = (v) => {
+        if (v == null || v === '') return null;
+        const n = /^\d+$/.test(v) ? Number(v) : Date.parse(v);
+        return Number.isFinite(n) ? n : NaN;
+      };
+      const since = parseTime(url.searchParams.get('since'));
+      const until = parseTime(url.searchParams.get('until'));
+      if (Number.isNaN(since) || Number.isNaN(until)) {
+        return json(res, 400, { error: 'since and until must be epoch milliseconds or ISO dates' });
+      }
+      const deviceId = url.searchParams.get('deviceId') || null;
+      const matchedOnly = url.searchParams.get('matchedOnly') === '1';
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*$/, '').replace('T', '-');
+      const label = (deviceId || 'all').replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 60);
+      res.writeHead(200, {
+        'content-type': 'text/csv; charset=utf-8',
+        'content-disposition': `attachment; filename="mapmatch-fixes-${label}-${stamp}.csv"`,
+        'cache-control': 'no-store',
+      });
+      // Text that starts with = + - @ would run as a formula in Excel; prefix it.
+      const cell = (v) => {
+        if (v == null) return '';
+        if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+        let t = String(v);
+        if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+        return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+      };
+      let chunk = '\uFEFF' + 'device_id,fleet,timestamp_iso,ts_ms,raw_lat,raw_lon,matched_lat,matched_lon,edge_id,road,confidence,snap_dist_m,speed,heading,accuracy_m\n';
+      let rows = 0;
+      for (const r of store.exportFixes({ deviceId, since, until, matchedOnly })) {
+        chunk += [
+          cell(r.device_id), cell(r.fleet), new Date(r.ts).toISOString(), r.ts,
+          cell(r.raw_lat), cell(r.raw_lon), cell(r.matched_lat), cell(r.matched_lon),
+          cell(r.edge_id), cell(r.road), cell(r.confidence), cell(r.snap_dist),
+          cell(r.speed), cell(r.heading), cell(r.accuracy),
+        ].join(',') + '\n';
+        rows++;
+        if (rows % 2000 === 0) {
+          if (!res.write(chunk)) await new Promise((ok) => res.once('drain', ok));
+          chunk = '';
+        }
+      }
+      res.end(chunk);
+      return;
+    }
+
     // ---- persisted history -------------------------------------------------
     const hist = /^\/api\/devices\/([^/]+)\/(history|trips)$/.exec(route);
     if (hist && hist[2] === 'history' && req.method === 'GET' && !writer) {

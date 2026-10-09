@@ -379,13 +379,56 @@ async function revokeKey(k) {
   }
 }
 
+// ---- CSV export ------------------------------------------------------------------------------
+
+async function loadExportDevices() {
+  try {
+    const out = await getJson('/api/devices?known=1');
+    const ids = new Set([...(out.devices || []).map((d) => d.id), ...(out.known || []).map((d) => d.id)]);
+    const sel = $('exDevice');
+    const keep = sel.value;
+    sel.replaceChildren(Object.assign(el('option'), { value: '', textContent: 'All vehicles' }), ...[...ids].sort().map((id) => Object.assign(el('option'), { value: id, textContent: id })));
+    sel.value = ids.has(keep) ? keep : '';
+  } catch {
+    /* the list is a convenience; "All vehicles" still works */
+  }
+}
+
+async function exportCsv() {
+  const q = new URLSearchParams();
+  if ($('exDevice').value) q.set('deviceId', $('exDevice').value);
+  if ($('exSince').value) q.set('since', String(new Date($('exSince').value).getTime()));
+  if ($('exUntil').value) q.set('until', String(new Date($('exUntil').value).getTime()));
+  if ($('exMatched').checked) q.set('matchedOnly', '1');
+  const btn = $('btnExportCsv');
+  btn.disabled = true;
+  try {
+    const res = await adminFetch('GET', `/api/export/fixes.csv${q.toString() ? `?${q}` : ''}`);
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') || '')?.[1] || 'mapmatch-fixes.csv';
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    notice(`Downloaded ${name}.`);
+  } finally {
+    btn.disabled = false;
+  }
+}
+$('btnExportCsv').addEventListener('click', exportCsv);
+
 // ---- view lifecycle ------------------------------------------------------------------------
 
 function sync() {
   const admin = isAdmin();
   $('adminDenied').hidden = admin;
   $('adminBody').hidden = !admin;
-  if (admin && visible) load();
+  if (admin && visible) {
+    load();
+    loadExportDevices();
+  }
 }
 
 export function showAdmin(v) {
