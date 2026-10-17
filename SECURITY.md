@@ -3,7 +3,7 @@
 ## Reporting a problem
 
 Please do not open a public issue for a security problem. Email
-trivediyash154@gmail.com with a description, the steps to reproduce it and the
+ashwinividhi@gmail.com with a description, the steps to reproduce it and the
 version (commit) you tested. You should get a reply within a week.
 
 ## Security model
